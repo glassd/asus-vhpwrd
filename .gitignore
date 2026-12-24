@@ -1,0 +1,5 @@
+# build outputs
+/vhpwrd
+/vhpwrd.conf
+/vhpwrd.service.tmp
+/tests/test_unit
