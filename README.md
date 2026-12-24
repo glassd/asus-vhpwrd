@@ -1,24 +1,32 @@
 # vhpwrd
 
-A small Linux daemon that watches the six 12 V pins of the 12V-2x6 (12VHPWR)
-power connector on ASUS ROG Astral graphics cards, and powers the machine off
-if any pin carries too much current for too long.
+**For ASUS ROG Astral graphics cards.** A small Linux daemon that watches the
+six 12 V pins of the card's 12V-2x6 (12VHPWR) power connector, and powers the
+machine off if any pin carries too much current for too long.
 
-These cards carry an ITE IT8915FN chip that measures the voltage and current
-of every pin. On Windows, ASUS GPU Tweak reads it. `vhpwrd` reads it on Linux,
-in about 1,600 lines of C with no dependencies beyond libc and the kernel's
-`i2c-dev` module.
+It depends on hardware that the Astral has and ordinary cards do not: an ITE
+IT8915FN chip that measures the voltage and current of every pin separately.
+Other cards join the pins together on the board, so there is nothing per-pin
+to read and `vhpwrd` cannot work on them. On Windows, ASUS GPU Tweak reads
+this chip. `vhpwrd` reads it on Linux, in about 1,600 lines of C with no
+dependencies beyond libc and the kernel's `i2c-dev` module.
 
 > **Status:** early. Developed and tested on one card, an ROG Astral RTX 5090.
 > It can power your machine off. Read [Safety](#safety) before enabling it.
 
 ## Supported hardware
 
+`vhpwrd` is for the ASUS ROG Astral. It needs the card's per-pin sensor and
+does nothing useful without it.
+
 | Card | Status |
 |---|---|
 | ASUS ROG Astral RTX 5090 | Tested (NVIDIA driver 620.85, kernel 7.4) |
-| ASUS ROG Astral RTX 5080, ROG Matrix RTX 4090 | Reported to carry the same chip; not tested here |
+| ASUS ROG Astral RTX 5080 | Same sensor design; not tested here |
 | Any other card | Not supported: there is no per-pin sensor to read |
+
+Another project reports the same chip on the ROG Matrix RTX 4090. That is
+unverified here. `vhpwrd --probe` shows whether a card answers.
 
 Requirements:
 

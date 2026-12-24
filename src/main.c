@@ -302,7 +302,8 @@ static int run_probe(const struct vh_config *cfg)
         return 1;
     }
     printf(found ? "\nA line with %d/%d plausible is a usable bus and method.\n"
-                 : "\nNo bus returned %d/%d plausible readings.\n",
+                 : "\nNo bus returned %d/%d plausible readings. That is expected on any card other\n"
+                   "than an ASUS ROG Astral: other cards have no per-pin sensor.\n",
            VH_PINS, VH_PINS);
     return found ? 0 : 1;
 }
@@ -376,7 +377,7 @@ static int run_watch(const struct vh_config *cfg)
 static void usage(FILE *out)
 {
     fprintf(out,
-            "vhpwrd %s - per-pin current guard for the 12V-2x6 connector (ROG Astral)\n"
+            "vhpwrd %s - per-pin 12V-2x6 connector guard for ASUS ROG Astral cards\n"
             "\n"
             "Usage: vhpwrd [options]            run the guard (default)\n"
             "       vhpwrd --once               print one reading and exit\n"

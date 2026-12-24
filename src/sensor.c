@@ -252,7 +252,8 @@ static int i2c_sensor_open(struct vh_sensor *s, const struct vh_config *cfg, cha
             else
                 snprintf(err, errlen,
                          "no monitoring chip answered at 0x%02x on %d NVIDIA I2C adapter(s) using "
-                         "method \"%s\"; run with --probe for details",
+                         "method \"%s\". vhpwrd needs the per-pin sensor of an ASUS ROG Astral "
+                         "card; run with --probe for details",
                          cfg->addr, candidates, vh_method_names[cfg->method]);
             return -1;
         }

@@ -1,5 +1,5 @@
 [Unit]
-Description=12V-2x6 per-pin current guard (ROG Astral)
+Description=Per-pin 12V-2x6 current guard for ASUS ROG Astral cards
 After=systemd-modules-load.service
 
 [Service]
