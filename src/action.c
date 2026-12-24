@@ -95,11 +95,11 @@ static int run_shell(const char *cmd)
 
 void vh_force_off(const struct vh_config *cfg)
 {
-    sync();
     if (cfg->dry_run) {
         vh_log(LOG_CRIT, "DRY RUN: would cut power now without a clean shutdown");
         return;
     }
+    sync();
     vh_log(LOG_EMERG, "cutting power now");
     if (reboot(RB_POWER_OFF) < 0)
         vh_log(LOG_EMERG, "POWER-OFF FAILED (%s): switch the machine off by hand NOW",
@@ -108,11 +108,11 @@ void vh_force_off(const struct vh_config *cfg)
 
 void vh_poweroff(const struct vh_config *cfg)
 {
-    sync();
     if (cfg->dry_run) {
         vh_log(LOG_CRIT, "DRY RUN: would run \"%s\" now; continuing instead", cfg->trip_command);
         return;
     }
+    sync(); /* can take a while on a busy disk; a dry run must not wait for it */
     const char *cmds[] = {cfg->trip_command, "systemctl poweroff", "shutdown -h now", "poweroff"};
     for (size_t i = 0; i < sizeof(cmds) / sizeof(cmds[0]); i++) {
         if (!cmds[i][0] || (i > 0 && strcmp(cmds[i], cmds[0]) == 0))

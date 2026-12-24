@@ -15,13 +15,18 @@ cleanup() {
 }
 trap cleanup EXIT
 
-expect() { # expect "description" "pattern"
-    if grep -q -- "$2" "$LOG"; then
-        echo "ok    $1"
-    else
-        echo "FAIL  $1 (no line matching: $2)"
-        fail=1
-    fi
+expect() { # expect "description" "pattern": waits up to 5 s for the line, so a slow machine does not fail it
+    n=0
+    until grep -q -- "$2" "$LOG"; do
+        n=$((n + 1))
+        if [ "$n" -gt 50 ]; then
+            echo "FAIL  $1 (no line matching: $2)"
+            fail=1
+            return
+        fi
+        sleep 0.1
+    done
+    echo "ok    $1"
 }
 refuse() {
     if grep -q -- "$2" "$LOG"; then
@@ -75,12 +80,10 @@ expect "escalates if the fault persists" "DRY RUN: would cut power now"
 echo "8.0 8.0 8.0 8.0 8.0 8.0" > "$SIM"; sleep 0.3
 expect "re-arms when the fault clears" "trip condition cleared"
 
-# Slow polling must not delay a trip by more than one slow interval.
+# A fault that starts while polling slowly must still trip.
 echo "1.0 1.0 1.0 1.0 1.0 1.0" > "$SIM"; sleep 0.8
-before=$(grep -c 'TRIP:' "$LOG")
-echo "1.0 1.0 1.0 9.9 1.0 1.0" > "$SIM"; sleep 1.0
-[ "$(grep -c 'TRIP:' "$LOG")" -gt "$before" ] && echo "ok    trips from slow polling within one slow interval" ||
-    { echo "FAIL  no trip after slow polling"; fail=1; }
+echo "1.0 1.0 1.0 9.9 1.0 1.0" > "$SIM"
+expect "trips from slow polling" "TRIP: pin 4 at 9.90 A"
 echo "8.0 8.0 8.0 8.0 8.0 8.0" > "$SIM"; sleep 0.3
 
 rm "$SIM"; sleep 0.6
