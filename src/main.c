@@ -1,5 +1,5 @@
-/* vhpwrd: per-pin current guard for the 12V-2x6 connector on ASUS ROG
- * Astral cards. Reads the on-card monitoring chip and powers the machine off
+/* asus-vhpwrd: per-pin current guard for the 12V-2x6 connector on ASUS ROG
+ * Astral and Matrix cards. Reads the on-card monitoring chip and powers the machine off
  * if a pin carries too much current for too long.
  *
  * Layout: sensor.c reads, rules.c decides, action.c responds, config.c holds
@@ -135,7 +135,7 @@ static int run_guard(const struct vh_config *cfg)
         snprintf(slow, sizeof(slow), " (%.2f s while all pins are below %.2f A)",
                  cfg->slow_interval_ms / 1000.0, cfg->slow_below_ma / 1000.0);
     vh_log(LOG_NOTICE,
-           "vhpwrd %s: warn %.2f A, trip %.2f A for %d samples, imbalance %s, every %.2f s%s%s",
+           "asus-vhpwrd %s: warn %.2f A, trip %.2f A for %d samples, imbalance %s, every %.2f s%s%s",
            VH_VERSION, cfg->warn_ma / 1000.0, cfg->trip_ma / 1000.0, cfg->trip_samples,
            imb[cfg->imbalance_action], cfg->interval_ms / 1000.0, slow,
            cfg->dry_run ? ", DRY RUN (will not power off)" : "");
@@ -303,7 +303,7 @@ static int run_probe(const struct vh_config *cfg)
     }
     printf(found ? "\nA line with %d/%d plausible is a usable bus and method.\n"
                  : "\nNo bus returned %d/%d plausible readings. That is expected on any card other\n"
-                   "than an ASUS ROG Astral: other cards have no per-pin sensor.\n",
+                   "than an ASUS ROG Astral or Matrix: other cards have no per-pin sensor.\n",
            VH_PINS, VH_PINS);
     return found ? 0 : 1;
 }
@@ -315,12 +315,12 @@ static int run_once(const struct vh_config *cfg)
     struct vh_stats st;
     char err[256];
     if (vh_sensor_open(&sensor, cfg, err, sizeof(err)) < 0) {
-        fprintf(stderr, "vhpwrd: %s\n", err);
+        fprintf(stderr, "asus-vhpwrd: %s\n", err);
         return 1;
     }
     int rc = vh_sensor_read(&sensor, &smp);
     if (rc < 0) {
-        fprintf(stderr, "vhpwrd: read failed: %s\n", strerror(-rc));
+        fprintf(stderr, "asus-vhpwrd: read failed: %s\n", strerror(-rc));
         return 1;
     }
     vh_sample_stats(&smp, &st);
@@ -347,7 +347,7 @@ static int run_watch(const struct vh_config *cfg)
     struct vh_sensor sensor;
     char err[256], line[400], hms[16];
     if (vh_sensor_open(&sensor, cfg, err, sizeof(err)) < 0) {
-        fprintf(stderr, "vhpwrd: %s\n", err);
+        fprintf(stderr, "asus-vhpwrd: %s\n", err);
         return 1;
     }
     fprintf(stderr, "%s (Ctrl-C to stop)\n", sensor.desc);
@@ -377,14 +377,14 @@ static int run_watch(const struct vh_config *cfg)
 static void usage(FILE *out)
 {
     fprintf(out,
-            "vhpwrd %s - per-pin 12V-2x6 connector guard for ASUS ROG Astral cards\n"
+            "asus-vhpwrd %s - per-pin 12V-2x6 connector guard for ASUS ROG Astral and Matrix cards\n"
             "\n"
-            "Usage: vhpwrd [options]            run the guard (default)\n"
-            "       vhpwrd --once               print one reading and exit\n"
-            "       vhpwrd --watch              print a reading every interval\n"
-            "       vhpwrd --list               list I2C adapters\n"
-            "       vhpwrd --probe              try every read method on the candidate buses\n"
-            "       vhpwrd --print-config       print the effective settings as a config file\n"
+            "Usage: asus-vhpwrd [options]            run the guard (default)\n"
+            "       asus-vhpwrd --once               print one reading and exit\n"
+            "       asus-vhpwrd --watch              print a reading every interval\n"
+            "       asus-vhpwrd --list               list I2C adapters\n"
+            "       asus-vhpwrd --probe              try every read method on the candidate buses\n"
+            "       asus-vhpwrd --print-config       print the effective settings as a config file\n"
             "\n"
             "Options:\n"
             "  -c, --config FILE    settings file (default: %s if it exists)\n"
@@ -423,14 +423,14 @@ int main(int argc, char **argv)
         case 'c': config_path = optarg; break;
         case 'o':
             if (n_overrides == 64) {
-                fprintf(stderr, "vhpwrd: too many -o options\n");
+                fprintf(stderr, "asus-vhpwrd: too many -o options\n");
                 return 2;
             }
             overrides[n_overrides++] = optarg;
             break;
         case 'n': dry_run = true; break;
         case 'h': usage(stdout); return 0;
-        case 'V': printf("vhpwrd %s\n", VH_VERSION); return 0;
+        case 'V': printf("asus-vhpwrd %s\n", VH_VERSION); return 0;
         case 'L': mode = MODE_LIST; break;
         case 'P': mode = MODE_PROBE; break;
         case '1': mode = MODE_ONCE; break;
@@ -440,7 +440,7 @@ int main(int argc, char **argv)
         }
     }
     if (optind < argc) {
-        fprintf(stderr, "vhpwrd: unexpected argument \"%s\"\n", argv[optind]);
+        fprintf(stderr, "asus-vhpwrd: unexpected argument \"%s\"\n", argv[optind]);
         return 2;
     }
 
@@ -450,26 +450,26 @@ int main(int argc, char **argv)
     vh_config_defaults(&cfg);
     if (config_path || access(VH_DEFAULT_CONFIG, F_OK) == 0) {
         if (vh_config_load(&cfg, config_path ? config_path : VH_DEFAULT_CONFIG, err, sizeof(err))) {
-            fprintf(stderr, "vhpwrd: %s\n", err);
+            fprintf(stderr, "asus-vhpwrd: %s\n", err);
             return 2;
         }
     }
     for (int i = 0; i < n_overrides; i++) {
         char *eq = strchr(overrides[i], '=');
         if (!eq) {
-            fprintf(stderr, "vhpwrd: -o expects KEY=VALUE, got \"%s\"\n", overrides[i]);
+            fprintf(stderr, "asus-vhpwrd: -o expects KEY=VALUE, got \"%s\"\n", overrides[i]);
             return 2;
         }
         *eq = '\0';
         if (vh_config_set(&cfg, overrides[i], eq + 1, err, sizeof(err))) {
-            fprintf(stderr, "vhpwrd: %s\n", err);
+            fprintf(stderr, "asus-vhpwrd: %s\n", err);
             return 2;
         }
     }
     if (dry_run)
         cfg.dry_run = 1;
     if (vh_config_validate(&cfg, err, sizeof(err))) {
-        fprintf(stderr, "vhpwrd: %s\n", err);
+        fprintf(stderr, "asus-vhpwrd: %s\n", err);
         return 2;
     }
 

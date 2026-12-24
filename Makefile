@@ -9,36 +9,36 @@ UNITDIR ?= /etc/systemd/system
 LIB = src/config.c src/sensor.c src/rules.c src/action.c
 HDR = $(wildcard src/*.h)
 
-all: vhpwrd vhpwrd.conf
+all: asus-vhpwrd asus-vhpwrd.conf
 
-vhpwrd: src/main.c $(LIB) $(HDR)
+asus-vhpwrd: src/main.c $(LIB) $(HDR)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ src/main.c $(LIB)
 
 tests/test_unit: tests/test_unit.c $(LIB) $(HDR)
 	$(CC) $(CFLAGS) -Isrc -o $@ tests/test_unit.c $(LIB)
 
 # Needs no hardware and no root: unit tests, then the guard against a simulated sensor.
-test: vhpwrd tests/test_unit
+test: asus-vhpwrd tests/test_unit
 	./tests/test_unit
-	sh tests/sim.sh ./vhpwrd
+	sh tests/sim.sh ./asus-vhpwrd
 
 # Run as root. Keeps an existing config file.
-install: vhpwrd vhpwrd.conf
-	install -Dm755 vhpwrd $(DESTDIR)$(BINDIR)/vhpwrd
-	test -e $(DESTDIR)$(CONFDIR)/vhpwrd.conf || install -Dm644 vhpwrd.conf $(DESTDIR)$(CONFDIR)/vhpwrd.conf
-	sed 's|@BINDIR@|$(BINDIR)|' vhpwrd.service.in > vhpwrd.service.tmp
-	install -Dm644 vhpwrd.service.tmp $(DESTDIR)$(UNITDIR)/vhpwrd.service
-	rm -f vhpwrd.service.tmp
+install: asus-vhpwrd asus-vhpwrd.conf
+	install -Dm755 asus-vhpwrd $(DESTDIR)$(BINDIR)/asus-vhpwrd
+	test -e $(DESTDIR)$(CONFDIR)/asus-vhpwrd.conf || install -Dm644 asus-vhpwrd.conf $(DESTDIR)$(CONFDIR)/asus-vhpwrd.conf
+	sed 's|@BINDIR@|$(BINDIR)|' asus-vhpwrd.service.in > asus-vhpwrd.service.tmp
+	install -Dm644 asus-vhpwrd.service.tmp $(DESTDIR)$(UNITDIR)/asus-vhpwrd.service
+	rm -f asus-vhpwrd.service.tmp
 
-# Run as root, after "systemctl disable --now vhpwrd". Leaves the config file.
+# Run as root, after "systemctl disable --now asus-vhpwrd". Leaves the config file.
 uninstall:
-	rm -f $(DESTDIR)$(BINDIR)/vhpwrd $(DESTDIR)$(UNITDIR)/vhpwrd.service
+	rm -f $(DESTDIR)$(BINDIR)/asus-vhpwrd $(DESTDIR)$(UNITDIR)/asus-vhpwrd.service
 
 clean:
-	rm -f vhpwrd vhpwrd.conf tests/test_unit vhpwrd.service.tmp
+	rm -f asus-vhpwrd asus-vhpwrd.conf tests/test_unit asus-vhpwrd.service.tmp
 
 .PHONY: all test install uninstall clean
 
 # The shipped config file is the built-in defaults, commented out.
-vhpwrd.conf: vhpwrd
-	./vhpwrd -c /dev/null --print-config | sed 's/^[a-z_]* = /#&/' > $@
+asus-vhpwrd.conf: asus-vhpwrd
+	./asus-vhpwrd -c /dev/null --print-config | sed 's/^[a-z_]* = /#&/' > $@

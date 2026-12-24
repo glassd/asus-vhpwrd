@@ -1,5 +1,5 @@
 /* Sensor access. Two back ends sit behind one open/read/close interface:
- *   i2c  the ITE IT8915FN on ROG Astral cards, via /dev/i2c-N
+ *   i2c  the ITE IT8915FN on ASUS ROG Astral and Matrix cards, via /dev/i2c-N
  *   sim  six amp values read from a text file, for testing without the card
  * A new source (for example a hwmon driver) is one more case in sensor.c. */
 #ifndef VH_SENSOR_H

@@ -2,7 +2,7 @@
 # End-to-end test of the guard loop against a simulated sensor, in dry-run
 # mode. Needs no hardware and no root, and never powers anything off.
 set -u
-BIN=${1:-./vhpwrd}
+BIN=${1:-./asus-vhpwrd}
 DIR=$(mktemp -d)
 SIM=$DIR/sim
 LOG=$DIR/log
@@ -63,9 +63,9 @@ echo "8.0 8.0 8.0 8.0 8.0 8.0" > "$SIM"; sleep 0.3
 echo "8.0 8.0 8.0 9.6 8.0 8.0" > "$SIM"; sleep 0.5
 expect "trips on sustained overcurrent" "TRIP: pin 4 at 9.60 A (trip limit 9.20 A)"
 expect "dry run does not power off" "DRY RUN: would run \"systemctl poweroff\""
-if ls "$DIR"/vhpwrd-trip-*.log >/dev/null 2>&1 &&
-    grep -q "reason: pin 4 at 9.60 A" "$DIR"/vhpwrd-trip-*.log &&
-    grep -q "P4  9.60A" "$DIR"/vhpwrd-trip-*.log; then
+if ls "$DIR"/asus-vhpwrd-trip-*.log >/dev/null 2>&1 &&
+    grep -q "reason: pin 4 at 9.60 A" "$DIR"/asus-vhpwrd-trip-*.log &&
+    grep -q "P4  9.60A" "$DIR"/asus-vhpwrd-trip-*.log; then
     echo "ok    writes a trip report with history"
 else
     echo "FAIL  trip report missing or incomplete"

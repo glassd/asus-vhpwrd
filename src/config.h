@@ -10,7 +10,7 @@
 #include <stddef.h>
 #include <stdio.h>
 
-#define VH_DEFAULT_CONFIG "/etc/vhpwrd.conf"
+#define VH_DEFAULT_CONFIG "/etc/asus-vhpwrd.conf"
 
 /* VH_METHOD_COUNT counts the real methods; "auto" is resolved to one of them
  * when the sensor is opened. */

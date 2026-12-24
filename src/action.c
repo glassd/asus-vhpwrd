@@ -50,12 +50,12 @@ int vh_write_trip_log(const struct vh_config *cfg, const char *reason,
     struct tm tm;
     localtime_r(&now, &tm);
     strftime(ts, sizeof(ts), "%Y%m%d-%H%M%S", &tm);
-    snprintf(path_out, path_len, "%s/vhpwrd-trip-%s.log", cfg->trip_log_dir, ts);
+    snprintf(path_out, path_len, "%s/asus-vhpwrd-trip-%s.log", cfg->trip_log_dir, ts);
 
     FILE *f = fopen(path_out, "w");
     if (!f)
         return -1;
-    fprintf(f, "vhpwrd %s trip report\n", VH_VERSION);
+    fprintf(f, "asus-vhpwrd %s trip report\n", VH_VERSION);
     fprintf(f, "time:   %s\n", ts);
     fprintf(f, "reason: %s\n", reason);
     fprintf(f, "limits: warn %.2f A, trip %.2f A for %d samples, interval %.2f s%s\n",

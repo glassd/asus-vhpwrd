@@ -1,11 +1,11 @@
 [Unit]
-Description=Per-pin 12V-2x6 current guard for ASUS ROG Astral cards
+Description=Per-pin 12V-2x6 current guard for ASUS ROG Astral and Matrix cards
 After=systemd-modules-load.service
 
 [Service]
 Type=simple
 ExecStartPre=-/sbin/modprobe i2c-dev
-ExecStart=@BINDIR@/vhpwrd
+ExecStart=@BINDIR@/asus-vhpwrd
 # A guard should come back whatever stopped it, except a settings error
 # (exit 2), which needs a person. "systemctl stop" still stops it.
 Restart=always

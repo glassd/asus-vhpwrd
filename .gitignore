@@ -1,5 +1,5 @@
 # build outputs
-/vhpwrd
-/vhpwrd.conf
-/vhpwrd.service.tmp
+/asus-vhpwrd
+/asus-vhpwrd.conf
+/asus-vhpwrd.service.tmp
 /tests/test_unit
